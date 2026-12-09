@@ -1,7 +1,8 @@
 """Routeur de commandes en langage naturel (français).
 
-Étape 1 : heure, date, CPU, RAM, disque, batterie, GPU, aide.
-Les autres compétences (applications, fichiers, IA…) arrivent aux étapes suivantes.
+handle()       : heure, date, CPU, RAM, disque, batterie, GPU, aide.
+parse_action() : actions sur le PC (applications, dossiers, volume, fenêtres, recherche).
+L'IA conversationnelle arrive à l'étape 4.
 """
 import re
 import unicodedata
@@ -27,6 +28,42 @@ def format_time(now: datetime) -> str:
 
 def format_date(now: datetime) -> str:
     return f"Nous sommes le {JOURS[now.weekday()]} {now.day} {MOIS[now.month - 1]} {now.year}."
+
+
+ART = r"(?:l |le |la |les |mon |ma |mes |un |une |du |de la |des )*"
+
+
+def parse_action(text: str):
+    """Retourne {"intent": ..., "arg": ...} pour une action sur le PC, sinon None."""
+    t = normalize(text)
+    if not t:
+        return None
+    if re.search(r"(coupe|mets? en sourdine|desactive).{0,12}(son|volume)|\bmute\b|\bmuet\b|remets? le son", t):
+        return {"intent": "volume_mute"}
+    if re.search(r"(augmente|monte|plus fort|hausse|remonte).{0,15}(volume|son)|(volume|son).{0,10}(plus fort|plus haut)", t):
+        return {"intent": "volume_up"}
+    if re.search(r"(baisse|diminue|descends?|reduis).{0,15}(volume|son)|(volume|son).{0,10}(moins fort|plus bas)", t):
+        return {"intent": "volume_down"}
+    if re.search(r"(quelles?|liste).{0,25}(applications?|fenetres?|programmes?).{0,20}(ouvertes?|actives?|lancees?)|fenetres? ouvertes?", t):
+        return {"intent": "list_windows"}
+    m = re.match(rf"(?:bascule|passe|va|retourne|mets?)(?: moi)?(?: sur| vers| a| au premier plan)? {ART}(?:fenetre )?(.+?)(?: au premier plan)?$", t)
+    if m and re.match(r"(bascule|passe sur|passe vers|va sur|va vers|retourne sur|mets? .+ au premier plan)", t):
+        return {"intent": "switch_window", "arg": m.group(1)}
+    m = re.match(rf"(?:ferme|fermer|quitte|quitter|arrete|stoppe)(?: moi)? {ART}(.+)$", t)
+    if m:
+        return {"intent": "close_app", "arg": m.group(1)}
+    m = re.match(rf"(?:ouvre|ouvrir|lance|lancer|demarre|demarrer|execute|va sur|affiche)(?: moi)? {ART}(.+)$", t)
+    if m:
+        target = m.group(1)
+        target = re.sub(r"^(dossier |site |application |appli |logiciel |jeu )", "", target).strip()
+        if re.match(r"(?:mon |mes |le |les |l )?dossier", m.group(1)) or target.split(" ")[-1] in (
+                "telechargements", "documents", "bureau", "images", "musique", "videos"):
+            return {"intent": "open_folder", "arg": target}
+        return {"intent": "open_app", "arg": target}
+    m = re.match(rf"(?:cherche|recherche|trouve|google)(?: moi)?(?: sur (?:google|internet|le web))? {ART}(.+?)(?: sur (?:google|internet|le web))?$", t)
+    if m:
+        return {"intent": "search", "arg": m.group(1)}
+    return None
 
 
 def handle(text: str, now: datetime = None) -> dict:
@@ -68,8 +105,8 @@ def handle(text: str, now: datetime = None) -> dict:
     if re.search(r"info(rmation)?s? systeme|etat du (pc|systeme)|diagnostic", t):
         return {"intent": "system", "reply": system_monitor.describe()}
     if re.search(r"\baide\b|que sais-tu|que peux-tu", t):
-        return {"intent": "help", "reply": "Pour l'instant je donne l'heure, la date et l'état de votre PC "
-                "(RAM, CPU, disque, batterie, GPU). Le contrôle des applications, la voix et l'IA "
-                "arrivent aux prochaines étapes."}
+        return {"intent": "help", "reply": "Je donne l'heure, la date et l'état de votre PC, j'ouvre ou je ferme vos "
+                "applications, j'ouvre vos dossiers, je règle le volume, je change de fenêtre et je fais des "
+                "recherches. La voix et la conversation arrivent aux prochaines étapes."}
     return {"intent": None, "reply": "Je ne connais pas encore cette commande. "
             "Le module AI CORE (conversation) sera ajouté à l'étape 4."}

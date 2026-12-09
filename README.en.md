@@ -6,19 +6,20 @@ Personal assistant for Windows inspired by JARVIS (Iron Man): black-and-cyan hol
 
 ## Project status
 
-Developed step by step. **Current version: 0.1.0 (step 1).**
+Developed step by step. **Current version: 0.2.0 (steps 1 to 3).**
 
 | Step | Content | Status |
 |---|---|---|
 | 1 | Futuristic UI, permissions, history, SYSTEM MONITOR, time/date/system commands | Available |
-| 2 | Full PC CONTROL CENTER, detailed monitor | Planned |
-| 3 | APP CONTROL: apps, files, volume, brightness, windows | Planned |
+| 2 | PC CONTROL CENTER (permissions, history, emergency stop) | Available |
+| 3 | APP CONTROL: apps, folders, volume, windows, web search | Available |
+| 3b | File management (copy, move, rename), brightness | Planned |
 | 4 | AI CORE (light local AI + optional remote API) and MEMORY CORE | Planned |
 | 5 | VOICE CORE: French speech recognition, male/female voices, "JARVIS" wake word | Planned |
 | 6 | WEB SEARCH, AUTOMATION, routines | Planned |
 | 7 | Final documentation and stable release | Planned |
 
-Version 0.1.0 shows the interface, answers time/date/system questions (in French), manages settings and keeps an action history. Voice, AI and app/file control are **not available yet**.
+Version 0.2.0 answers time/date/system questions (in French), opens and closes apps ("ouvre Chrome", "ferme Discord"), opens your folders, controls the volume, switches windows, opens websites and runs Google searches, and keeps an action history. Voice and conversational AI are **not available yet**.
 
 ## Installation
 

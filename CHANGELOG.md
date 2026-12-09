@@ -1,5 +1,16 @@
 # Historique des versions
 
+## 0.2.0 — Étapes 2 et 3 : APP CONTROL
+- Ouvrir et fermer des applications depuis l'interface ou par commande : « ouvre Chrome », « lance Spotify », « ferme Discord ».
+- Liste d'applications autorisées (Chrome, Edge, Firefox, Opera GX, Spotify, Discord, Steam, Bloc-notes, Calculatrice, Paint, Word, Excel…) + ajout de vos propres applications (.exe / .lnk).
+- Fermer une application demande une autorisation ; l'Explorateur et le Gestionnaire des tâches ne sont jamais fermés.
+- Ouvrir vos dossiers : « ouvre mon dossier Téléchargements » (Documents, Bureau, Images, Musique, Vidéos).
+- Volume : « augmente le volume », « baisse le son », « coupe le son ».
+- Fenêtres : « quelles applications sont ouvertes ? », « bascule sur Chrome ».
+- Sites et recherche : « ouvre YouTube », « cherche … sur Google ».
+- 10 nouveaux tests automatiques (21 au total).
+- Correction : les applications ajoutées par l'utilisateur sont bien conservées dans la configuration.
+
 ## 0.1.0 — Étape 1 : fondations
 - Interface futuriste noir et cyan (pywebview + HTML/CSS/Canvas) : hologramme animé, visualiseur audio, horloge, jauges CPU/RAM/disque, indicateur d'état.
 - 10 écrans : Accueil, AI CORE, VOICE CORE, SYSTEM MONITOR, APP CONTROL, MEMORY CORE, WEB SEARCH, AUTOMATION, PC CONTROL CENTER, SETTINGS.

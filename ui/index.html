@@ -117,7 +117,28 @@
     </section>
 
     <!-- modules à venir -->
-    <section class="view" id="view-apps"><h2>APP CONTROL</h2><p class="lead">Ouvrir, fermer et basculer entre vos applications, jeux et dossiers.</p><div class="panel soon"><h3>Étape 3</h3>Ce module arrive avec le contrôle de Windows : liste d’applications autorisées, ouverture de dossiers, volume et fenêtres.</div></section>
+    <!-- APP CONTROL -->
+    <section class="view" id="view-apps">
+      <h2>APP CONTROL</h2>
+      <p class="lead">Ouvrez et fermez vos applications, vos dossiers et réglez le volume. Vous pouvez aussi le demander à JARVIS : « ouvre Chrome », « ferme Discord », « augmente le volume ». Fermer une application demande votre autorisation.</p>
+      <div class="grid cols-2">
+        <div class="panel">
+          <h3>Applications autorisées</h3>
+          <div id="app-list" class="tiles"></div>
+          <h3 style="margin-top:18px">Ajouter une application</h3>
+          <label class="field"><span>Nom</span><input type="text" id="app-add-name" placeholder="Mon jeu" maxlength="40"></label>
+          <label class="field"><span>Chemin du fichier .exe ou .lnk</span><input type="text" id="app-add-path" placeholder="C:\Programmes\MonJeu\jeu.exe"></label>
+          <div class="row"><button class="btn" id="app-add">Ajouter</button><span id="app-add-msg" class="lead" style="margin:0"></span></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:16px">
+          <div class="panel"><h3>Dossiers</h3><div id="folder-list" class="tiles"></div></div>
+          <div class="panel"><h3>Volume</h3>
+            <div class="row"><button class="btn" data-vol="down">Volume −</button><button class="btn" data-vol="mute">Couper / rétablir</button><button class="btn" data-vol="up">Volume +</button></div></div>
+          <div class="panel"><h3>Fenêtres ouvertes</h3><div id="window-list" class="tiles">—</div></div>
+          <div id="app-msg" class="lead" style="margin:0" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
     <section class="view" id="view-memory"><h2>MEMORY CORE</h2><p class="lead">Mémoire locale de JARVIS, stockée uniquement sur votre PC.</p><div class="panel soon"><h3>Étape 4</h3>Ce module arrive avec l’intelligence artificielle : faits retenus, tâches et préférences, consultables et effaçables.</div></section>
     <section class="view" id="view-web"><h2>WEB SEARCH</h2><p class="lead">Recherches Internet et résumé de pages.</p><div class="panel soon"><h3>Étape 6</h3>Ce module arrive avec la recherche web et les résumés de pages accessibles.</div></section>
     <section class="view" id="view-automation"><h2>AUTOMATION</h2><p class="lead">Routines et enchaînements d’actions autorisés.</p><div class="panel soon"><h3>Étape 6</h3>Ce module arrive avec les routines. Le bouton d’arrêt d’urgence est déjà actif dans PC CONTROL CENTER.</div></section>

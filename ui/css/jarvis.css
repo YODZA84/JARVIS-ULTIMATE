@@ -160,6 +160,15 @@ td.wrap { white-space: normal; max-width: 340px; }
 .perm-box .err { color: var(--danger); min-height: 18px; font-size: 13px; margin-top: 8px; }
 .perm-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
 
+/* ---------- APP CONTROL ---------- */
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.tile { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: rgba(3, 14, 20, 0.7); overflow: hidden; }
+.tile .name { padding: 8px 12px; font-size: 13px; }
+.tile button { border: 0; border-left: 1px solid var(--line); background: transparent; padding: 8px 10px; cursor: pointer; color: var(--ice); font-size: 12px; }
+.tile button:hover { background: rgba(25, 230, 255, 0.15); }
+.tile button.x:hover { background: rgba(255, 77, 106, 0.2); color: var(--danger); }
+.tile.win { max-width: 100%; } .tile.win .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+
 /* ---------- adaptation écran étroit ---------- */
 @media (max-width: 1180px) { .hud { grid-template-columns: 1fr; height: auto; } .hud-side { flex-direction: row; flex-wrap: wrap; } .hud-side > * { flex: 1 1 220px; } #holo { min-height: 360px; flex: none; height: 360px; } .cols-3 { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { #app { grid-template-columns: 1fr; grid-template-rows: 60px auto 1fr; grid-template-areas: "top" "nav" "main"; } .nav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px; } .nav button { white-space: nowrap; } .nav .sep { display: none; } .cols-2 { grid-template-columns: 1fr; } .clock .date { display: none; } }

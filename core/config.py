@@ -23,6 +23,7 @@ DEFAULTS = {
         "microphone_on": False,
     },
     "ui": {"animations": True, "fps": 30},
+    "apps": {"custom": {}},         # applications ajoutées par l'utilisateur : {nom: chemin .exe/.lnk}
     "security": {
         "allowed_folders": [],    # dossiers où JARVIS peut agir sur des fichiers
         "history_retention_days": 90,
@@ -35,10 +36,10 @@ _lock = threading.Lock()
 def _merge(base: dict, extra: dict) -> dict:
     out = deepcopy(base)
     for key, value in (extra or {}).items():
-        if isinstance(value, dict) and isinstance(out.get(key), dict):
+        if isinstance(value, dict) and isinstance(out.get(key), dict) and out[key]:
             out[key] = _merge(out[key], value)
         elif key in out:
-            out[key] = value
+            out[key] = deepcopy(value)   # dictionnaire libre (ex. applications personnalisées) ou valeur simple
     return out
 
 

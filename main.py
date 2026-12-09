@@ -12,6 +12,7 @@ from core.history import History
 from core.paths import app_dir
 from core.permissions import PermissionManager
 from modules import system_monitor
+from modules.app_control import FOLDERS, AppControl
 
 
 class Api:
@@ -20,6 +21,7 @@ class Api:
     def __init__(self):
         self._history = History()
         self._perm = PermissionManager(self._history)
+        self._apps = AppControl(self._perm, config.load)
         self._history.purge_older_than(config.load()["security"]["history_retention_days"])
         psutil.cpu_percent(interval=None)  # amorce la mesure CPU
 
@@ -35,6 +37,10 @@ class Api:
 
     # --- commandes texte / vocales
     def run_command(self, text):
+        action = commands.parse_action(str(text))
+        if action:
+            res = self._apps.execute(action)
+            return {"intent": action["intent"], "reply": res["reply"]}
         result = commands.handle(str(text))
         action = "time.read" if result["intent"] in ("time", "date") else "system.info"
         if result["intent"] is None:
@@ -44,6 +50,40 @@ class Api:
         else:
             return {"intent": None, "reply": "Action refusée."}
         return result
+
+    # --- APP CONTROL (boutons de l'interface)
+    def apps(self):
+        return self._apps.list_apps()
+
+    def folders(self):
+        labels = {"telechargements": "Téléchargements", "videos": "Vidéos"}
+        return [labels.get(name, name.capitalize()) for name in FOLDERS]
+
+    def open_app(self, name):
+        return self._apps.open_app(str(name))
+
+    def close_app(self, name):
+        return self._apps.close_app(str(name))
+
+    def open_folder(self, name):
+        return self._apps.open_folder(str(name))
+
+    def volume(self, action):
+        if action not in ("up", "down", "mute"):
+            return {"ok": False, "reply": "Action inconnue."}
+        return self._apps.volume(action)
+
+    def windows(self):
+        return self._apps.windows()
+
+    def focus_window(self, hwnd):
+        return self._apps.focus_hwnd(int(hwnd))
+
+    def add_custom_app(self, name, path):
+        return self._apps.add_custom_app(str(name), str(path))
+
+    def remove_custom_app(self, name):
+        return self._apps.remove_custom_app(str(name))
 
     # --- permissions et historique
     def pending(self):

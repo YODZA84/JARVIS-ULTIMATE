@@ -6,19 +6,20 @@ Assistant personnel pour Windows inspiré de JARVIS (Iron Man) : interface holog
 
 ## État du projet
 
-Le projet est développé étape par étape. **Version actuelle : 0.1.0 (étape 1).**
+Le projet est développé étape par étape. **Version actuelle : 0.2.0 (étapes 1 à 3).**
 
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Interface futuriste, permissions, historique, SYSTEM MONITOR, commandes heure/date/système | Disponible |
-| 2 | PC CONTROL CENTER complet, moniteur détaillé | À venir |
-| 3 | APP CONTROL : applications, fichiers, volume, luminosité, fenêtres | À venir |
+| 2 | PC CONTROL CENTER (permissions, historique, arrêt d'urgence) | Disponible |
+| 3 | APP CONTROL : applications, dossiers, volume, fenêtres, recherche web | Disponible |
+| 3b | Gestion de fichiers (copier, déplacer, renommer), luminosité | À venir |
 | 4 | AI CORE (IA locale légère + API distante facultative) et MEMORY CORE | À venir |
 | 5 | VOICE CORE : reconnaissance vocale française, voix masculine et féminine, mot « JARVIS » | À venir |
 | 6 | WEB SEARCH, AUTOMATION, routines | À venir |
 | 7 | Documentation finale et version stable | À venir |
 
-Ce que fait déjà la version 0.1.0 : afficher l'interface, répondre à « quelle heure est-il ? », « combien de RAM utilise mon PC ? », afficher l'état du système, gérer les paramètres et tenir l'historique des actions. La voix, l'IA et le contrôle des applications ne sont **pas encore** disponibles.
+Ce que fait déjà la version 0.2.0 : répondre à « quelle heure est-il ? » ou « combien de RAM utilise mon PC ? », ouvrir et fermer des applications (« ouvre Chrome », « ferme Discord »), ouvrir vos dossiers, régler le volume, changer de fenêtre, ouvrir un site ou lancer une recherche Google, et tenir l'historique des actions. La voix et l'IA conversationnelle ne sont **pas encore** disponibles.
 
 ## Installation
 

@@ -13,7 +13,7 @@
     const hist = []; let emergency = false; let pending = [];
     const add = (action, level, details, outcome) => hist.unshift({ id: hist.length + 1, ts: Date.now() / 1000, action, level, details, outcome });
     return {
-      version: async () => "0.1.0 (aperçu)",
+      version: async () => "0.2.0 (aperçu)",
       system: async () => ({ cpu_percent: 12 + Math.round(Math.random() * 20), cpu_cores: 4, ram_percent: 41, ram_used_gb: 5.7, ram_total_gb: 13.9, disk: { percent: 52, used_gb: 62.4, total_gb: 119.9 }, battery: null, uptime_s: 9876, processes: 148, os: "Windows 11" }),
       gpu: async () => [{ name: "AMD Radeon(TM) Vega 8 Graphics", driver: "aperçu" }],
       run_command: async (text) => { const d = new Date(); add("system.info", "simple", "Commande : " + text, "autorisée"); return { intent: "time", reply: "Il est " + d.getHours() + " heures " + String(d.getMinutes()).padStart(2, "0") + "." }; },
@@ -25,6 +25,12 @@
       emergency_state: async () => emergency,
       get_settings: async () => settings,
       save_settings: async (s) => { settings = s; return s; },
+      apps: async () => [{ name: "Google Chrome", custom: false, closable: true }, { name: "Spotify", custom: false, closable: true }, { name: "Discord", custom: false, closable: true }, { name: "Bloc-notes", custom: false, closable: true }, { name: "Explorateur de fichiers", custom: false, closable: false }, { name: "Mon jeu", custom: true, closable: true }],
+      folders: async () => ["Téléchargements", "Documents", "Bureau", "Images", "Musique", "Vidéos"],
+      open_app: async (n) => ({ ok: true, reply: "J’ouvre " + n + "." }), close_app: async (n) => ({ ok: true, reply: n + " fermé." }),
+      open_folder: async (n) => ({ ok: true, reply: "J’ouvre le dossier " + n + "." }), volume: async () => ({ ok: true, reply: "Volume modifié." }),
+      windows: async () => [{ hwnd: 1, title: "YouTube - Google Chrome" }, { hwnd: 2, title: "Discord" }], focus_window: async () => ({ ok: true, reply: "Fenêtre au premier plan." }),
+      add_custom_app: async () => ({ ok: true, reply: "Application ajoutée." }), remove_custom_app: async () => ({ ok: true, reply: "Application retirée." }),
       __demoPending: () => { pending = [{ id: 99, action: "file.delete", level: "critique", details: "C:\\Users\\Vous\\Documents\\demo.txt", needs_phrase: true }]; },
     };
   }
@@ -52,6 +58,7 @@
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
     document.querySelectorAll("#nav button").forEach((b) => { if (b.dataset.view === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     if (view === "control") refreshHistory();
+    if (view === "apps") refreshApps();
     if (view === "home" && window.Holo) setTimeout(window.Holo.redraw, 30);
   }
 
@@ -131,6 +138,32 @@
     });
   }
 
+  /* ---------- APP CONTROL ---------- */
+  function tile(label, buttons, extraClass) {
+    const d = document.createElement("div"); d.className = "tile " + (extraClass || "");
+    const n = document.createElement("span"); n.className = "name"; n.textContent = label; d.appendChild(n);
+    buttons.forEach((b) => { const el = document.createElement("button"); el.textContent = b.text; if (b.cls) el.className = b.cls; el.title = b.title || b.text; el.addEventListener("click", b.fn); d.appendChild(el); });
+    return d;
+  }
+  function appMsg(text) { setText("app-msg", text); clearTimeout(appMsg.t); appMsg.t = setTimeout(() => setText("app-msg", ""), 5000); }
+  async function runApp(promise) { try { const r = await promise; appMsg(r.reply); refreshApps(); } catch (e) { appMsg("Une erreur est survenue."); } }
+  async function refreshApps() {
+    try {
+      const apps = await api.apps(); const list = $("app-list"); list.textContent = "";
+      apps.forEach((a) => {
+        const b = [{ text: "Ouvrir", fn: () => runApp(api.open_app(a.name)) }];
+        if (a.closable) b.push({ text: "Fermer", cls: "x", fn: () => runApp(api.close_app(a.name)) });
+        if (a.custom) b.push({ text: "Retirer", cls: "x", title: "Retirer de la liste", fn: () => runApp(api.remove_custom_app(a.name)) });
+        list.appendChild(tile(a.name, b));
+      });
+      const folders = await api.folders(); const fl = $("folder-list"); fl.textContent = "";
+      folders.forEach((f) => fl.appendChild(tile(f, [{ text: "Ouvrir", fn: () => runApp(api.open_folder(f)) }])));
+      const wins = await api.windows(); const wl = $("window-list"); wl.textContent = "";
+      if (!wins.length) wl.textContent = "Aucune fenêtre détectée.";
+      wins.slice(0, 12).forEach((w) => wl.appendChild(tile(w.title, [{ text: "Afficher", fn: () => runApp(api.focus_window(w.hwnd)) }], "win")));
+    } catch (e) { /* module indisponible */ }
+  }
+
   /* ---------- arrêt d'urgence ---------- */
   async function toggleEmergency() {
     const on = await api.emergency_state();
@@ -172,6 +205,11 @@
     $("perm-deny").addEventListener("click", () => answerPerm(false));
     $("perm-phrase").addEventListener("keydown", (e) => { if (e.key === "Enter") answerPerm(true); });
     $("emergency").addEventListener("click", toggleEmergency);
+    document.querySelectorAll("[data-vol]").forEach((b) => b.addEventListener("click", () => runApp(api.volume(b.dataset.vol))));
+    $("app-add").addEventListener("click", async () => {
+      const r = await api.add_custom_app($("app-add-name").value, $("app-add-path").value);
+      setText("app-add-msg", r.reply); if (r.ok) { $("app-add-name").value = ""; $("app-add-path").value = ""; refreshApps(); }
+    });
     $("voice-save").addEventListener("click", () => saveSettings("voice-saved"));
     $("settings-save").addEventListener("click", () => saveSettings("settings-saved"));
     ["voice-volume", "voice-speed", "ui-fps", "sec-days"].forEach((id) => $(id).addEventListener("input", syncLabels));
