@@ -1,0 +1,60 @@
+name: Build Windows (JARVIS.exe + install.exe)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer les dependances
+        run: pip install -r requirements-dev.txt
+
+      - name: Lancer les tests
+        run: python -m pytest -q tests
+
+      - name: Compiler JARVIS.exe
+        run: pyinstaller --noconfirm --windowed --name JARVIS --add-data "ui;ui" main.py
+
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = python -c "from core import __version__; print(__version__)"
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Installer Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Creer install.exe
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer\jarvis.iss'
+
+      - name: Archive portable
+        shell: pwsh
+        run: Compress-Archive -Path dist\JARVIS\* -DestinationPath JARVIS-portable-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-windows
+          path: |
+            Output/install.exe
+            JARVIS-portable-windows.zip
+
+      - name: Publier la release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Output/install.exe
+            JARVIS-portable-windows.zip
+          generate_release_notes: true
