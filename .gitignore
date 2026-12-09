@@ -1,0 +1,27 @@
+# Environnements et caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets et données personnelles : ne jamais publier
+.env
+*.key
+data/
+*.db
+config.json
+
+# Modèles IA (à télécharger soi-même, voir README)
+models/
+*.gguf
+*.onnx
+*.bin
+
+# Compilation
+build/
+dist/
+*.spec.bak
+Output/
+*.exe
+*.zip
