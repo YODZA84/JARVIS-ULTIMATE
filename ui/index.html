@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>JARVIS ULTIMATE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/jarvis.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">JARVIS<small>ULTIMATE <span id="ver"></span></small></div>
+    <div class="state" id="state" data-state="idle"><span class="dot"></span><span id="state-label">En veille</span></div>
+    <div class="clock"><div class="time" id="clock-time">--:--:--</div><div class="date" id="clock-date"></div></div>
+  </header>
+
+  <nav class="nav" id="nav" aria-label="Modules">
+    <button data-view="home" aria-current="page">Accueil</button>
+    <div class="sep"></div>
+    <button data-view="ai">AI CORE</button>
+    <button data-view="voice">VOICE CORE</button>
+    <button data-view="system">SYSTEM MONITOR</button>
+    <button data-view="apps">APP CONTROL</button>
+    <button data-view="memory">MEMORY CORE</button>
+    <button data-view="web">WEB SEARCH</button>
+    <button data-view="automation">AUTOMATION</button>
+    <div class="sep"></div>
+    <button data-view="control">PC CONTROL CENTER <span class="badge" id="nav-badge" hidden>0</span></button>
+    <button data-view="settings">SETTINGS</button>
+  </nav>
+
+  <main>
+    <!-- ACCUEIL -->
+    <section class="view active" id="view-home">
+      <div class="hud">
+        <div class="hud-side">
+          <div class="panel">
+            <h3>Processeur</h3>
+            <div class="gauge"><div class="ring-wrap"><div class="ring" id="g-cpu"></div><div class="val" id="v-cpu">0%</div></div>
+              <div class="meta"><b id="m-cpu-t">CPU</b><span id="m-cpu">—</span></div></div>
+          </div>
+          <div class="panel">
+            <h3>Mémoire</h3>
+            <div class="gauge"><div class="ring-wrap"><div class="ring" id="g-ram"></div><div class="val" id="v-ram">0%</div></div>
+              <div class="meta"><b>RAM</b><span id="m-ram">—</span></div></div>
+          </div>
+          <div class="panel">
+            <h3>Disque</h3>
+            <div class="gauge"><div class="ring-wrap"><div class="ring" id="g-disk"></div><div class="val" id="v-disk">0%</div></div>
+              <div class="meta"><b>SSD</b><span id="m-disk">—</span></div></div>
+          </div>
+        </div>
+        <div class="hud-center">
+          <canvas id="holo"></canvas>
+          <div class="say" id="say" aria-live="polite">Bonjour. Tapez une commande, par exemple « quelle heure est-il ? ».</div>
+          <form class="cmd" id="cmd-home"><input type="text" id="cmd-home-input" placeholder="Parlez à JARVIS…" autocomplete="off"><button class="btn" type="submit">Envoyer</button></form>
+        </div>
+        <div class="hud-side">
+          <div class="panel" style="flex:1; display:flex; flex-direction:column; min-height:0">
+            <h3>Journal</h3>
+            <div class="log" id="mini-log"></div>
+          </div>
+          <div class="panel"><h3>Système</h3>
+            <div class="stat"><span>Système</span><span id="s-os">—</span></div>
+            <div class="stat"><span>Activité</span><span id="s-up">—</span></div>
+            <div class="stat"><span>Processus</span><span id="s-proc">—</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI CORE -->
+    <section class="view" id="view-ai">
+      <h2>AI CORE</h2>
+      <p class="lead">Commandes en langage naturel. La conversation avec une IA locale ou distante arrive à l’étape 4 ; pour l’instant JARVIS répond à l’heure, la date et l’état du PC.</p>
+      <div class="chat">
+        <div class="log panel" id="chat-log"></div>
+        <form class="cmd" id="cmd-ai"><input type="text" id="cmd-ai-input" placeholder="Écrire à JARVIS…" autocomplete="off"><button class="btn" type="submit">Envoyer</button></form>
+      </div>
+    </section>
+
+    <!-- VOICE CORE -->
+    <section class="view" id="view-voice">
+      <h2>VOICE CORE</h2>
+      <p class="lead">Choisissez la voix de JARVIS. Ces réglages sont enregistrés dès maintenant ; la reconnaissance et la synthèse vocales sont activées à l’étape 5.</p>
+      <div class="grid cols-2">
+        <div class="panel">
+          <h3>Voix de JARVIS</h3>
+          <label class="field"><span>Voix</span>
+            <select id="voice-gender"><option value="female">Féminine (française)</option><option value="male">Masculine (française)</option></select></label>
+          <label class="field"><span>Volume : <b id="voice-volume-v"></b></span><input type="range" id="voice-volume" min="0" max="100"></label>
+          <label class="field"><span>Vitesse : <b id="voice-speed-v"></b></span><input type="range" id="voice-speed" min="50" max="200"></label>
+          <div class="row"><button class="btn" id="voice-save">Enregistrer</button><span id="voice-saved" class="lead" style="margin:0"></span></div>
+        </div>
+        <div class="panel soon">
+          <h3>Microphone</h3>
+          <div class="row"><button class="btn" id="mic-toggle" disabled>Microphone désactivé</button></div>
+          <p>Mot d’activation : « JARVIS ». Disponible à l’étape 5.</p>
+          <h3>Texte reconnu</h3>
+          <p id="recognized">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYSTEM MONITOR -->
+    <section class="view" id="view-system">
+      <h2>SYSTEM MONITOR</h2>
+      <p class="lead">Surveillance en direct de votre PC.</p>
+      <div class="grid cols-3">
+        <div class="panel"><h3>Processeur</h3><div class="stat"><span>Utilisation</span><span id="sm-cpu">—</span></div><div class="stat"><span>Threads</span><span id="sm-cores">—</span></div></div>
+        <div class="panel"><h3>Mémoire</h3><div class="stat"><span>Utilisée</span><span id="sm-ram">—</span></div><div class="stat"><span>Part</span><span id="sm-ram-p">—</span></div></div>
+        <div class="panel"><h3>Disque</h3><div class="stat"><span>Utilisé</span><span id="sm-disk">—</span></div><div class="stat"><span>Part</span><span id="sm-disk-p">—</span></div></div>
+        <div class="panel"><h3>Carte graphique</h3><div id="sm-gpu">Lecture…</div></div>
+        <div class="panel"><h3>Batterie</h3><div id="sm-bat">—</div></div>
+        <div class="panel"><h3>Système</h3><div class="stat"><span>OS</span><span id="sm-os">—</span></div><div class="stat"><span>Activité</span><span id="sm-up">—</span></div></div>
+      </div>
+    </section>
+
+    <!-- modules à venir -->
+    <section class="view" id="view-apps"><h2>APP CONTROL</h2><p class="lead">Ouvrir, fermer et basculer entre vos applications, jeux et dossiers.</p><div class="panel soon"><h3>Étape 3</h3>Ce module arrive avec le contrôle de Windows : liste d’applications autorisées, ouverture de dossiers, volume et fenêtres.</div></section>
+    <section class="view" id="view-memory"><h2>MEMORY CORE</h2><p class="lead">Mémoire locale de JARVIS, stockée uniquement sur votre PC.</p><div class="panel soon"><h3>Étape 4</h3>Ce module arrive avec l’intelligence artificielle : faits retenus, tâches et préférences, consultables et effaçables.</div></section>
+    <section class="view" id="view-web"><h2>WEB SEARCH</h2><p class="lead">Recherches Internet et résumé de pages.</p><div class="panel soon"><h3>Étape 6</h3>Ce module arrive avec la recherche web et les résumés de pages accessibles.</div></section>
+    <section class="view" id="view-automation"><h2>AUTOMATION</h2><p class="lead">Routines et enchaînements d’actions autorisés.</p><div class="panel soon"><h3>Étape 6</h3>Ce module arrive avec les routines. Le bouton d’arrêt d’urgence est déjà actif dans PC CONTROL CENTER.</div></section>
+
+    <!-- PC CONTROL CENTER -->
+    <section class="view" id="view-control">
+      <div class="row" style="justify-content:space-between; margin-bottom:12px">
+        <div><h2>PC CONTROL CENTER</h2><p class="lead" style="margin:0">Autorisations, commandes et historique des actions.</p></div>
+        <div class="row"><button class="btn danger" id="emergency">ARRÊT D’URGENCE</button></div>
+      </div>
+      <div class="grid cols-2" style="margin-bottom:16px">
+        <div class="panel"><h3>Autorisations en attente</h3><div id="pending-list">Aucune demande.</div></div>
+        <div class="panel"><h3>État</h3>
+          <div class="stat"><span>CPU</span><span id="cc-cpu">—</span></div>
+          <div class="stat"><span>RAM</span><span id="cc-ram">—</span></div>
+          <div class="stat"><span>Automatisations</span><span id="cc-auto">Actives</span></div>
+          <div class="stat"><span>Dernière commande</span><span id="cc-last">—</span></div>
+        </div>
+      </div>
+      <div class="panel"><h3>Historique des actions</h3>
+        <div class="table-wrap"><table><thead><tr><th>Heure</th><th>Action</th><th>Niveau</th><th>Détails</th><th>Résultat</th></tr></thead><tbody id="history-body"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings">
+      <h2>SETTINGS</h2>
+      <p class="lead">Les paramètres sont enregistrés sur votre PC. Aucune clé API n’est stockée ici : elle se place dans le fichier .env.</p>
+      <div class="grid cols-2">
+        <div class="panel">
+          <h3>Intelligence artificielle</h3>
+          <label class="field"><span>Mode</span><select id="ai-mode"><option value="local">Locale (modèle léger)</option><option value="remote">Distante (API facultative)</option></select></label>
+          <label class="field"><span>Modèle local (.gguf)</span><input type="text" id="ai-path" placeholder="C:\\JARVIS\\models\\modele.gguf"></label>
+          <label class="field"><span>Adresse de l’API distante</span><input type="url" id="ai-url" placeholder="https://…"></label>
+          <label class="field"><span>Nom du modèle distant</span><input type="text" id="ai-model"></label>
+        </div>
+        <div class="panel">
+          <h3>Interface</h3>
+          <label class="toggle field"><input type="checkbox" id="ui-anim"><span>Animations de l’hologramme</span></label>
+          <label class="field"><span>Images par seconde : <b id="ui-fps-v"></b></span><input type="range" id="ui-fps" min="15" max="60" step="5"></label>
+          <h3 style="margin-top:20px">Sécurité</h3>
+          <label class="field"><span>Durée de conservation de l’historique : <b id="sec-days-v"></b> jours</span><input type="range" id="sec-days" min="7" max="365" step="1"></label>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="settings-save">Enregistrer les paramètres</button><span id="settings-saved" class="lead" style="margin:0"></span></div>
+    </section>
+  </main>
+</div>
+
+<div id="perm-modal" role="dialog" aria-modal="true" aria-labelledby="perm-title">
+  <div class="perm-box" id="perm-box">
+    <h3 id="perm-title">Autorisation requise</h3>
+    <div id="perm-level" class="lead" style="margin:0"></div>
+    <div class="what" id="perm-what"></div>
+    <div id="perm-phrase-wrap" hidden><label class="field"><span>Action critique : tapez CONFIRMER pour autoriser</span><input type="text" id="perm-phrase" autocomplete="off"></label></div>
+    <div class="err" id="perm-err"></div>
+    <div class="perm-actions"><button class="btn danger" id="perm-deny">REFUSER</button><button class="btn ok" id="perm-allow">AUTORISER</button></div>
+  </div>
+</div>
+
+<script src="js/holo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

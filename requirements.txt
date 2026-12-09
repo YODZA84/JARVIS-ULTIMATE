@@ -1,0 +1,3 @@
+# Dépendances d'exécution (étape 1). D'autres s'ajouteront avec les modules IA et voix.
+pywebview>=5.0
+psutil>=5.9
