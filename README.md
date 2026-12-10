@@ -6,7 +6,7 @@ Assistant personnel pour Windows inspiré de JARVIS (Iron Man) : interface holog
 
 ## État du projet
 
-Le projet est développé étape par étape. **Version actuelle : 0.2.0 (étapes 1 à 3).**
+Le projet est développé étape par étape. **Version actuelle : 0.3.0 (étapes 1 à 4).**
 
 | Étape | Contenu | État |
 |---|---|---|
@@ -14,12 +14,12 @@ Le projet est développé étape par étape. **Version actuelle : 0.2.0 (étapes
 | 2 | PC CONTROL CENTER (permissions, historique, arrêt d'urgence) | Disponible |
 | 3 | APP CONTROL : applications, dossiers, volume, fenêtres, recherche web | Disponible |
 | 3b | Gestion de fichiers (copier, déplacer, renommer), luminosité | À venir |
-| 4 | AI CORE (IA locale légère + API distante facultative) et MEMORY CORE | À venir |
+| 4 | AI CORE (IA locale légère + API distante facultative) et MEMORY CORE | Disponible |
 | 5 | VOICE CORE : reconnaissance vocale française, voix masculine et féminine, mot « JARVIS » | À venir |
 | 6 | WEB SEARCH, AUTOMATION, routines | À venir |
 | 7 | Documentation finale et version stable | À venir |
 
-Ce que fait déjà la version 0.2.0 : répondre à « quelle heure est-il ? » ou « combien de RAM utilise mon PC ? », ouvrir et fermer des applications (« ouvre Chrome », « ferme Discord »), ouvrir vos dossiers, régler le volume, changer de fenêtre, ouvrir un site ou lancer une recherche Google, et tenir l'historique des actions. La voix et l'IA conversationnelle ne sont **pas encore** disponibles.
+Ce que fait déjà la version 0.3.0 : tenir une conversation en français avec une IA (locale ou distante), retenir des souvenirs et gérer une liste de tâches,  répondre à « quelle heure est-il ? » ou « combien de RAM utilise mon PC ? », ouvrir et fermer des applications (« ouvre Chrome », « ferme Discord »), ouvrir vos dossiers, régler le volume, changer de fenêtre, ouvrir un site ou lancer une recherche Google, et tenir l'historique des actions. La voix (micro et réponse parlée) n'est **pas encore** disponible.
 
 ## Installation
 
@@ -41,6 +41,31 @@ scripts\run.bat
 ```
 
 Test sans interface : `python main.py --selftest`
+
+## IA locale avec Ollama (recommandé pour ce PC)
+
+JARVIS ne télécharge aucun modèle. Pour avoir une IA locale :
+1. Installez [Ollama](https://ollama.com/download) (gratuit).
+2. Dans un terminal : `ollama pull qwen2.5:1.5b` (environ 1 Go, rapide sur un petit processeur). Alternative plus capable mais plus lente : `ollama pull llama3.2:3b` (environ 2 Go). Les modèles disponibles sont listés sur [ollama.com/library](https://ollama.com/library).
+3. Dans JARVIS : SETTINGS → vérifiez « Modèle local » (par défaut `qwen2.5:1.5b`), puis AI CORE → **Tester l'IA**.
+
+Sur un processeur sans carte graphique dédiée, les réponses arrivent mot après mot, en quelques secondes à quelques dizaines de secondes. Un modèle plus petit répond plus vite mais moins bien.
+
+### IA distante gratuite, sans carte bancaire (exemple : Groq)
+Une IA en ligne est beaucoup plus rapide et plus performante qu'un petit modèle local. Exemple avec [Groq](https://console.groq.com/keys) (inscription par e-mail, sans carte) :
+1. Créez une clé API sur console.groq.com/keys.
+2. Créez le fichier `%APPDATA%\JARVIS-ULTIMATE\.env` (version installée) contenant : `JARVIS_API_KEY=votre_cle`.
+3. JARVIS → SETTINGS : Mode **Distante**, adresse `https://api.groq.com/openai/v1`, modèle (par exemple `llama-3.3-70b-versatile` ; la liste change, voir la console Groq), puis Enregistrer.
+4. AI CORE → **Tester l'IA**.
+
+Les offres gratuites ont des limites de requêtes et peuvent changer. Vos questions (et vos souvenirs, sauf si vous décochez l'option) sont envoyées au service : ne leur confiez rien de sensible.
+
+### Autre option gratuite : OpenRouter
+Clé sur openrouter.ai/keys (sans carte). SETTINGS : mode **Distante**, adresse `https://openrouter.ai/api/v1`, modèle = l'identifiant d'un modèle **gratuit** (se terminant par `:free`) copié depuis openrouter.ai/models avec le filtre de prix « Free ». Les modèles gratuits changent régulièrement : si l'IA répond « modèle introuvable », choisissez-en un autre. Limite gratuite par défaut : environ 50 requêtes par jour.
+
+### IA distante (facultatif)
+SETTINGS → Mode « Distante », adresse de l'API en **https** (compatible OpenAI) et nom du modèle. Placez la clé dans un fichier `.env` :
+`JARVIS_API_KEY=votre_cle` — dans `%APPDATA%\JARVIS-ULTIMATE\.env` (version installée) ou à la racine du projet (code source). Ne publiez jamais ce fichier. En mode distant, vos questions sont envoyées au service choisi.
 
 ## Compilation
 
@@ -84,7 +109,7 @@ Toute action inconnue est traitée comme critique. Toutes les décisions sont co
 JARVIS-ULTIMATE/
 ├── main.py                 point d'entrée
 ├── core/                   configuration, permissions, historique, commandes
-├── modules/                modules fonctionnels (system_monitor, …)
+├── modules/                modules fonctionnels (system_monitor, app_control, ai_core, memory_core)
 ├── ui/                     interface HTML/CSS/JS (hologramme canvas)
 ├── tests/                  tests automatiques
 ├── scripts/                setup.bat, run.bat, build_windows.bat
