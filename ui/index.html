@@ -71,8 +71,12 @@
 
     <!-- AI CORE -->
     <section class="view" id="view-ai">
-      <h2>AI CORE</h2>
-      <p class="lead">Commandes en langage naturel. La conversation avec une IA locale ou distante arrive à l’étape 4 ; pour l’instant JARVIS répond à l’heure, la date et l’état du PC.</p>
+      <div class="row" style="justify-content:space-between; margin-bottom:6px">
+        <h2 style="margin:0">AI CORE</h2>
+        <div class="row"><span id="ai-status" class="lead" style="margin:0" aria-live="polite">IA : non vérifiée</span>
+          <button class="btn" id="ai-test">Tester l’IA</button><button class="btn" id="ai-reset">Nouvelle conversation</button></div>
+      </div>
+      <p class="lead">Posez vos questions à JARVIS : il comprend le français, explique, aide à programmer et résume. Les commandes (« ouvre Chrome », « quelle heure est-il ? ») restent instantanées.</p>
       <div class="chat">
         <div class="log panel" id="chat-log"></div>
         <form class="cmd" id="cmd-ai"><input type="text" id="cmd-ai-input" placeholder="Écrire à JARVIS…" autocomplete="off"><button class="btn" type="submit">Envoyer</button></form>
@@ -139,7 +143,24 @@
         </div>
       </div>
     </section>
-    <section class="view" id="view-memory"><h2>MEMORY CORE</h2><p class="lead">Mémoire locale de JARVIS, stockée uniquement sur votre PC.</p><div class="panel soon"><h3>Étape 4</h3>Ce module arrive avec l’intelligence artificielle : faits retenus, tâches et préférences, consultables et effaçables.</div></section>
+    <!-- MEMORY CORE -->
+    <section class="view" id="view-memory">
+      <h2>MEMORY CORE</h2>
+      <p class="lead">La mémoire de JARVIS reste sur votre PC. Dites « souviens-toi que mon chien s’appelle Rex » ou « ajoute acheter du pain à ma liste de tâches », ou utilisez les champs ci-dessous.</p>
+      <div class="grid cols-2">
+        <div class="panel">
+          <h3>Souvenirs</h3>
+          <form class="cmd" id="fact-form" style="max-width:none; margin-bottom:12px"><input type="text" id="fact-input" placeholder="Ex. : j’habite à Flers" maxlength="300" autocomplete="off"><button class="btn" type="submit">Retenir</button></form>
+          <div id="fact-list" class="tiles"></div>
+          <div class="row" style="margin-top:14px"><button class="btn danger" id="fact-clear">Tout effacer</button><span id="fact-msg" class="lead" style="margin:0"></span></div>
+        </div>
+        <div class="panel">
+          <h3>Liste de tâches</h3>
+          <form class="cmd" id="task-form" style="max-width:none; margin-bottom:12px"><input type="text" id="task-input" placeholder="Ex. : appeler le médecin" maxlength="200" autocomplete="off"><button class="btn" type="submit">Ajouter</button></form>
+          <div id="task-list" class="tiles" style="flex-direction:column; align-items:stretch"></div>
+        </div>
+      </div>
+    </section>
     <section class="view" id="view-web"><h2>WEB SEARCH</h2><p class="lead">Recherches Internet et résumé de pages.</p><div class="panel soon"><h3>Étape 6</h3>Ce module arrive avec la recherche web et les résumés de pages accessibles.</div></section>
     <section class="view" id="view-automation"><h2>AUTOMATION</h2><p class="lead">Routines et enchaînements d’actions autorisés.</p><div class="panel soon"><h3>Étape 6</h3>Ce module arrive avec les routines. Le bouton d’arrêt d’urgence est déjà actif dans PC CONTROL CENTER.</div></section>
 
@@ -170,10 +191,13 @@
       <div class="grid cols-2">
         <div class="panel">
           <h3>Intelligence artificielle</h3>
-          <label class="field"><span>Mode</span><select id="ai-mode"><option value="local">Locale (modèle léger)</option><option value="remote">Distante (API facultative)</option></select></label>
-          <label class="field"><span>Modèle local (.gguf)</span><input type="text" id="ai-path" placeholder="C:\\JARVIS\\models\\modele.gguf"></label>
-          <label class="field"><span>Adresse de l’API distante</span><input type="url" id="ai-url" placeholder="https://…"></label>
-          <label class="field"><span>Nom du modèle distant</span><input type="text" id="ai-model"></label>
+          <label class="field"><span>Mode</span><select id="ai-mode"><option value="local">Locale — sur ce PC (Ollama)</option><option value="remote">Distante — API en ligne (facultatif)</option></select></label>
+          <label class="field"><span>Adresse locale (Ollama)</span><input type="text" id="ai-local-url" placeholder="http://127.0.0.1:11434/v1"></label>
+          <label class="field"><span>Modèle local</span><input type="text" id="ai-local-model" placeholder="qwen2.5:1.5b"></label>
+          <label class="field"><span>Adresse de l’API distante (https)</span><input type="url" id="ai-url" placeholder="https://…"></label>
+          <label class="field"><span>Modèle distant</span><input type="text" id="ai-model"></label>
+          <label class="toggle field"><input type="checkbox" id="ai-memory"><span>Donner mes souvenirs à l’IA pour personnaliser ses réponses</span></label>
+          <p class="lead" style="margin:0">En mode distant, vos questions sont envoyées au service choisi. La clé API se place dans le fichier .env (JARVIS_API_KEY).</p>
         </div>
         <div class="panel">
           <h3>Interface</h3>

@@ -9,10 +9,12 @@ DEFAULTS = {
     "language": "fr",
     "wake_word": "jarvis",
     "ai": {
-        "mode": "local",          # "local" ou "remote"
-        "local_model_path": "",   # chemin d'un modèle .gguf placé par l'utilisateur
-        "remote_base_url": "",    # API compatible OpenAI (facultatif)
+        "mode": "local",          # "local" (Ollama / LM Studio sur ce PC) ou "remote"
+        "local_base_url": "http://127.0.0.1:11434/v1",   # Ollama par défaut
+        "local_model": "qwen2.5:1.5b",
+        "remote_base_url": "",    # API compatible OpenAI, en https (facultatif)
         "remote_model": "",
+        "use_memory": True,       # transmettre les souvenirs à l'IA pour personnaliser les réponses
         # La clé API se lit dans la variable d'environnement JARVIS_API_KEY (.env)
     },
     "voice": {

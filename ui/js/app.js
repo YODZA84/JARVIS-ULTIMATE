@@ -13,7 +13,7 @@
     const hist = []; let emergency = false; let pending = [];
     const add = (action, level, details, outcome) => hist.unshift({ id: hist.length + 1, ts: Date.now() / 1000, action, level, details, outcome });
     return {
-      version: async () => "0.2.0 (aperçu)",
+      version: async () => "0.3.0 (aperçu)",
       system: async () => ({ cpu_percent: 12 + Math.round(Math.random() * 20), cpu_cores: 4, ram_percent: 41, ram_used_gb: 5.7, ram_total_gb: 13.9, disk: { percent: 52, used_gb: 62.4, total_gb: 119.9 }, battery: null, uptime_s: 9876, processes: 148, os: "Windows 11" }),
       gpu: async () => [{ name: "AMD Radeon(TM) Vega 8 Graphics", driver: "aperçu" }],
       run_command: async (text) => { const d = new Date(); add("system.info", "simple", "Commande : " + text, "autorisée"); return { intent: "time", reply: "Il est " + d.getHours() + " heures " + String(d.getMinutes()).padStart(2, "0") + "." }; },
@@ -25,6 +25,11 @@
       emergency_state: async () => emergency,
       get_settings: async () => settings,
       save_settings: async (s) => { settings = s; return s; },
+      ai_status: async () => ({ ok: true, reply: "IA locale prête (modèle qwen2.5:1.5b)." }), ai_reset: async () => true,
+      memory_facts: async () => [{ id: 1, text: "mon chien s’appelle Rex" }, { id: 2, text: "j’habite à Flers" }], memory_add: async () => ({ ok: true, reply: "C’est noté." }),
+      memory_delete: async () => ({ ok: true, reply: "Souvenir oublié." }), memory_clear: async () => ({ ok: true, reply: "J’ai tout oublié." }),
+      tasks: async () => [{ id: 1, text: "acheter du pain", done: false }, { id: 2, text: "appeler le médecin", done: true }], task_add: async () => ({ ok: true, reply: "Tâche ajoutée." }),
+      task_toggle: async () => ({ ok: true }), task_delete: async () => ({ ok: true }),
       apps: async () => [{ name: "Google Chrome", custom: false, closable: true }, { name: "Spotify", custom: false, closable: true }, { name: "Discord", custom: false, closable: true }, { name: "Bloc-notes", custom: false, closable: true }, { name: "Explorateur de fichiers", custom: false, closable: false }, { name: "Mon jeu", custom: true, closable: true }],
       folders: async () => ["Téléchargements", "Documents", "Bureau", "Images", "Musique", "Vidéos"],
       open_app: async (n) => ({ ok: true, reply: "J’ouvre " + n + "." }), close_app: async (n) => ({ ok: true, reply: n + " fermé." }),
@@ -59,6 +64,7 @@
     document.querySelectorAll("#nav button").forEach((b) => { if (b.dataset.view === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     if (view === "control") refreshHistory();
     if (view === "apps") refreshApps();
+    if (view === "memory") refreshMemory();
     if (view === "home" && window.Holo) setTimeout(window.Holo.redraw, 30);
   }
 
@@ -92,7 +98,7 @@
   }
   async function send(text) {
     text = text.trim(); if (!text) return;
-    addMessage("me", text); setState("thinking");
+    addMessage("me", text); setState("thinking"); setText("say", "Je réfléchis…");
     let res; try { res = await api.run_command(text); } catch (e) { res = { reply: "Une erreur est survenue." }; }
     setText("say", res.reply); addMessage("jarvis", res.reply); setText("cc-last", text);
     setState("speaking"); setTimeout(() => setState($("state").dataset.state === "emergency" ? "emergency" : "idle"), Math.min(4000, 800 + res.reply.length * 45));
@@ -164,6 +170,28 @@
     } catch (e) { /* module indisponible */ }
   }
 
+  /* ---------- AI CORE ---------- */
+  async function testAi() {
+    setText("ai-status", "Vérification…");
+    try { const r = await api.ai_status(); setText("ai-status", (r.ok ? "✔ " : "✖ ") + r.reply); } catch (e) { setText("ai-status", "Vérification impossible."); }
+  }
+
+  /* ---------- MEMORY CORE ---------- */
+  async function refreshMemory() {
+    try {
+      const facts = await api.memory_facts(); const fl = $("fact-list"); fl.textContent = "";
+      if (!facts.length) fl.textContent = "Aucun souvenir pour l’instant.";
+      facts.forEach((f) => fl.appendChild(tile(f.text, [{ text: "Oublier", cls: "x", fn: async () => { await api.memory_delete(f.id); refreshMemory(); } }], "win")));
+      const tasks = await api.tasks(); const tl = $("task-list"); tl.textContent = "";
+      if (!tasks.length) tl.textContent = "Aucune tâche.";
+      tasks.forEach((t) => {
+        const el = tile(t.text, [{ text: t.done ? "Rouvrir" : "Terminer", fn: async () => { await api.task_toggle(t.id); refreshMemory(); } }, { text: "Supprimer", cls: "x", fn: async () => { await api.task_delete(t.id); refreshMemory(); } }], "win");
+        if (t.done) el.querySelector(".name").style.textDecoration = "line-through", el.style.opacity = "0.6";
+        tl.appendChild(el);
+      });
+    } catch (e) { /* module indisponible */ }
+  }
+
   /* ---------- arrêt d'urgence ---------- */
   async function toggleEmergency() {
     const on = await api.emergency_state();
@@ -176,7 +204,7 @@
   function fillSettings() {
     const s = settings;
     $("voice-gender").value = s.voice.gender; $("voice-volume").value = s.voice.volume; $("voice-speed").value = Math.round(s.voice.speed * 100);
-    $("ai-mode").value = s.ai.mode; $("ai-path").value = s.ai.local_model_path; $("ai-url").value = s.ai.remote_base_url; $("ai-model").value = s.ai.remote_model;
+    $("ai-mode").value = s.ai.mode; $("ai-local-url").value = s.ai.local_base_url; $("ai-local-model").value = s.ai.local_model; $("ai-url").value = s.ai.remote_base_url; $("ai-model").value = s.ai.remote_model; $("ai-memory").checked = s.ai.use_memory;
     $("ui-anim").checked = s.ui.animations; $("ui-fps").value = s.ui.fps; $("sec-days").value = s.security.history_retention_days;
     syncLabels();
     if (window.Holo) window.Holo.configure({ fps: s.ui.fps, animations: s.ui.animations });
@@ -188,7 +216,7 @@
   async function saveSettings(flagId) {
     const s = JSON.parse(JSON.stringify(settings));
     s.voice.gender = $("voice-gender").value; s.voice.volume = +$("voice-volume").value; s.voice.speed = $("voice-speed").value / 100;
-    s.ai.mode = $("ai-mode").value; s.ai.local_model_path = $("ai-path").value; s.ai.remote_base_url = $("ai-url").value; s.ai.remote_model = $("ai-model").value;
+    s.ai.mode = $("ai-mode").value; s.ai.local_base_url = $("ai-local-url").value; s.ai.local_model = $("ai-local-model").value; s.ai.remote_base_url = $("ai-url").value; s.ai.remote_model = $("ai-model").value; s.ai.use_memory = $("ai-memory").checked;
     s.ui.animations = $("ui-anim").checked; s.ui.fps = +$("ui-fps").value; s.security.history_retention_days = +$("sec-days").value;
     settings = await api.save_settings(s); fillSettings();
     setText(flagId, "Enregistré."); setTimeout(() => setText(flagId, ""), 2500);
@@ -205,6 +233,11 @@
     $("perm-deny").addEventListener("click", () => answerPerm(false));
     $("perm-phrase").addEventListener("keydown", (e) => { if (e.key === "Enter") answerPerm(true); });
     $("emergency").addEventListener("click", toggleEmergency);
+    $("ai-test").addEventListener("click", testAi);
+    $("ai-reset").addEventListener("click", async () => { await api.ai_reset(); addMessage("jarvis", "Nouvelle conversation."); });
+    $("fact-form").addEventListener("submit", async (e) => { e.preventDefault(); const r = await api.memory_add($("fact-input").value); setText("fact-msg", r.reply); if (r.ok) $("fact-input").value = ""; refreshMemory(); });
+    $("task-form").addEventListener("submit", async (e) => { e.preventDefault(); const r = await api.task_add($("task-input").value); if (r.ok) $("task-input").value = ""; refreshMemory(); });
+    $("fact-clear").addEventListener("click", async () => { const r = await api.memory_clear(); setText("fact-msg", r.reply); refreshMemory(); });
     document.querySelectorAll("[data-vol]").forEach((b) => b.addEventListener("click", () => runApp(api.volume(b.dataset.vol))));
     $("app-add").addEventListener("click", async () => {
       const r = await api.add_custom_app($("app-add-name").value, $("app-add-path").value);

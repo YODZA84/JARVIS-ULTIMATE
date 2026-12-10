@@ -6,7 +6,7 @@ Personal assistant for Windows inspired by JARVIS (Iron Man): black-and-cyan hol
 
 ## Project status
 
-Developed step by step. **Current version: 0.2.0 (steps 1 to 3).**
+Developed step by step. **Current version: 0.3.0 (steps 1 to 4).**
 
 | Step | Content | Status |
 |---|---|---|
@@ -14,12 +14,12 @@ Developed step by step. **Current version: 0.2.0 (steps 1 to 3).**
 | 2 | PC CONTROL CENTER (permissions, history, emergency stop) | Available |
 | 3 | APP CONTROL: apps, folders, volume, windows, web search | Available |
 | 3b | File management (copy, move, rename), brightness | Planned |
-| 4 | AI CORE (light local AI + optional remote API) and MEMORY CORE | Planned |
+| 4 | AI CORE (light local AI + optional remote API) and MEMORY CORE | Available |
 | 5 | VOICE CORE: French speech recognition, male/female voices, "JARVIS" wake word | Planned |
 | 6 | WEB SEARCH, AUTOMATION, routines | Planned |
 | 7 | Final documentation and stable release | Planned |
 
-Version 0.2.0 answers time/date/system questions (in French), opens and closes apps ("ouvre Chrome", "ferme Discord"), opens your folders, controls the volume, switches windows, opens websites and runs Google searches, and keeps an action history. Voice and conversational AI are **not available yet**.
+Version 0.2.0 answers time/date/system questions (in French), opens and closes apps ("ouvre Chrome", "ferme Discord"), opens your folders, controls the volume, switches windows, opens websites and runs Google searches, and keeps an action history. conversation with an AI (local or remote), memories and a task list. Voice (microphone and spoken replies) is **not available yet**.
 
 ## Installation
 
@@ -35,6 +35,15 @@ scripts\run.bat
 ```
 
 Headless check: `python main.py --selftest`
+
+## Local AI with Ollama (recommended for this PC)
+
+JARVIS never downloads a model. Install [Ollama](https://ollama.com/download), then run `ollama pull qwen2.5:1.5b` (about 1 GB; alternative: `llama3.2:3b`, about 2 GB — see [ollama.com/library](https://ollama.com/library)). In JARVIS: AI CORE → **Tester l'IA** (test the AI). Local mode only accepts this computer (127.0.0.1).
+
+### Free online AI, no credit card (example: Groq)
+Create a key at console.groq.com/keys (email signup), put `JARVIS_API_KEY=your_key` in `%APPDATA%\JARVIS-ULTIMATE\.env`, then SETTINGS → mode "Distante", URL `https://api.groq.com/openai/v1`, a model name from the Groq console (for example `llama-3.3-70b-versatile`), save, and use AI CORE → "Tester l'IA". Free tiers have rate limits and can change; your questions are sent to the service.
+
+Optional remote mode: SETTINGS → "Distante", an **https** OpenAI-compatible URL and a model name; put the key in a `.env` file as `JARVIS_API_KEY=...` (`%APPDATA%\JARVIS-ULTIMATE\.env` when installed). Never publish `.env`. In remote mode your questions are sent to the chosen service.
 
 ## Building
 

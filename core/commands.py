@@ -30,6 +30,10 @@ def format_date(now: datetime) -> str:
     return f"Nous sommes le {JOURS[now.weekday()]} {now.day} {MOIS[now.month - 1]} {now.year}."
 
 
+# Questions de culture générale : elles vont à l'IA, pas aux commandes de mesure du PC
+EXPLAIN = re.compile(r"^(explique|expliquer|c['’ ]?est quoi|qu['’ ]?est[- ]ce|pourquoi|comment|a quoi sert|definis|raconte|peux[- ]tu|pourrais[- ]tu|qui est|dis[- ]moi (pourquoi|comment))")
+OWN_PC = re.compile(r"\b(mon|ma|mes|j['’ ]?ai|utilise|reste|libre)\b")
+
 ART = r"(?:l |le |la |les |mon |ma |mes |un |une |du |de la |des )*"
 
 
@@ -72,6 +76,8 @@ def handle(text: str, now: datetime = None) -> dict:
     t = normalize(text)
     if not t:
         return {"intent": None, "reply": "Je vous écoute."}
+    if EXPLAIN.match(t) and not OWN_PC.search(t):
+        return {"intent": None, "reply": "Je ne connais pas cette commande."}
 
     if re.search(r"\bheure\b|quelle heure", t):
         return {"intent": "time", "reply": format_time(now)}
@@ -108,5 +114,4 @@ def handle(text: str, now: datetime = None) -> dict:
         return {"intent": "help", "reply": "Je donne l'heure, la date et l'état de votre PC, j'ouvre ou je ferme vos "
                 "applications, j'ouvre vos dossiers, je règle le volume, je change de fenêtre et je fais des "
                 "recherches. La voix et la conversation arrivent aux prochaines étapes."}
-    return {"intent": None, "reply": "Je ne connais pas encore cette commande. "
-            "Le module AI CORE (conversation) sera ajouté à l'étape 4."}
+    return {"intent": None, "reply": "Je ne connais pas cette commande."}

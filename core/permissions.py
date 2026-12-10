@@ -35,6 +35,8 @@ ACTION_LEVELS = {
     "volume.set": Level.SIMPLE,
     "memory.read": Level.SIMPLE,
     "task.manage": Level.SIMPLE,
+    "memory.write": Level.SIMPLE,
+    "ai.ask": Level.SIMPLE,
     # Actions sensibles
     "app.close": Level.SENSITIVE,
     "file.create_folder": Level.SENSITIVE,
@@ -47,6 +49,7 @@ ACTION_LEVELS = {
     "network.change": Level.SENSITIVE,
     "message.send": Level.SENSITIVE,
     "brightness.set": Level.SENSITIVE,
+    "memory.clear": Level.SENSITIVE,
     # Actions critiques
     "file.delete": Level.CRITICAL,
     "software.install": Level.CRITICAL,
